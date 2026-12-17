@@ -17,7 +17,9 @@ return [
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
-
+    'repository' => [
+        'url' => env('REPOSITORY_API_URL', 'https://dc.unirovuma.ac.mz/api/v1'),
+    ],
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],

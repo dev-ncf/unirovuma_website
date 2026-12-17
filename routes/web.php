@@ -6,15 +6,25 @@ use App\Http\Controllers\CandidaturaController;
 use App\Http\Middleware\AdminAuth;
 use App\Models\UnidadeAcademica;
 use App\Models\Direcao;
+use App\Models\UnidadeNoticia;
+
 
 Route::get('/', function () {
 
 $direcao = Direcao::all();
     return view('welcome',compact('direcao'));
 })->name('home');
+
+
+Route::get('/noticias/{noticia}', function (UnidadeNoticia $noticia) {
+    return view('noticias.show', compact('noticia'));
+})->name('noticias.show');
 Route::get('/manutencao', function () {
     return view('manutencao');
 })->name('manutencao');
+
+Route::livewire('/repositorio', 'pages::repository.index')->name('repository.index');
+Route::view('/noticias', 'noticias.index')->name('noticias.index');
 
 Route::livewire('/unidade/{slug}/projectos/{id}', 'pages::projeto-detalhe')->name('projeto.detalhe');
 Route::livewire('/unidade/{slug}', 'pages::unidade-detalhe')->name('unidade.detalhe');
