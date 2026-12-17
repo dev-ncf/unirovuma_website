@@ -54,6 +54,15 @@ class DirecaoForm
                             ->label('Contacto Telefónico')
                             ->tel()
                             ->maxLength(50),
+
+                        TextInput::make('ordem')
+                            ->label('Ordem / Nível no Organograma')
+                            ->helperText('Define a posição no fluxograma. Números iguais aparecem lado a lado no mesmo nível (ex: 1 = Reitor, 2 = Vice-Reitores).')
+                            ->numeric()
+                            ->default(1)
+                            ->minValue(1)
+                            ->required()
+                            ->columnSpanFull(),
                     ])->columns(2),
 
                 Section::make('Discursos e Biografia')
