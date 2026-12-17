@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\DireccaoCentrals\Schemas;
 
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -58,6 +59,44 @@ class DireccaoCentralForm
                             ->maxLength(255)
                             ->columnSpanFull(),
                     ])->columns(2),
+
+                Section::make('Organograma')
+                    ->description('Adicione os membros/cargos da direcção e defina a ordem em que aparecem no site.')
+                    ->schema([
+                        Repeater::make('organograma')
+                            ->label('Membros do Organograma')
+                            ->schema([
+                                TextInput::make('nome')
+                                    ->label('Nome Completo')
+                                    ->required()
+                                    ->maxLength(255),
+
+                                TextInput::make('cargo')
+                                    ->label('Função / Cargo')
+                                    ->required()
+                                    ->maxLength(255),
+
+                                TextInput::make('ordem')
+                                    ->label('Ordem de Listagem')
+                                    ->numeric()
+                                    ->default(1)
+                                    ->minValue(1)
+                                    ->required(),
+
+                                FileUpload::make('foto')
+                                    ->label('Fotografia (opcional)')
+                                    ->image()
+                                    ->disk('public')
+                                    ->directory('direccoes-organograma'),
+                            ])
+                            ->columns(2)
+                            ->defaultItems(0)
+                            ->reorderableWithButtons()
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => ($state['nome'] ?? 'Novo Membro') . (! empty($state['cargo']) ? " — {$state['cargo']}" : ''))
+                            ->addActionLabel('Adicionar Membro')
+                            ->columnSpanFull(),
+                    ]),
 
                 Section::make('Apresentação e Atribuições')
                     ->schema([
