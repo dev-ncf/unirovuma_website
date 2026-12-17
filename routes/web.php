@@ -30,6 +30,7 @@ Route::livewire('/unidade/{slug}/projectos/{id}', 'pages::projeto-detalhe')->nam
 Route::livewire('/unidade/{slug}', 'pages::unidade-detalhe')->name('unidade.detalhe');
 Route::livewire('/noticia/{id}', 'pages::noticia-detalhe')->name('noticia.detalhe');
 Route::livewire('/direcao/{slug}', 'pages::direcao-detalhe')->name('direcao.detalhe');
+Route::livewire('/estrutura-organica', 'pages::organograma')->name('organograma');
 Route::livewire('/gabinete/{slug}', 'pages::gabinete-detalhe')->name('gabinete.detalhe');
 Route::livewire('/centro-estudo/{slug}', 'pages::centro-detalhe')->name('centro.detalhe');
 Route::livewire('/direccao-central/{slug}', 'pages::direccao-central-detalhe')->name('direccao.central.detalhe');
