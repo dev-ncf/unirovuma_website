@@ -3,6 +3,7 @@
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -39,6 +40,25 @@ new #[Title('Repositório Digital')] #[Layout('components.layouts.app')] class e
     protected function apiBaseUrl(): string
     {
         return rtrim(config('services.repository.url', 'https://dc.unirovuma.ac.mz/api/v1'), '/');
+    }
+
+    protected function isCenterCommunity(?array $community): bool
+    {
+        if (! $community) {
+            return false;
+        }
+
+        $name = Str::ascii(Str::lower(trim($community['name'] ?? '')));
+
+        return (bool) preg_match('/\bcentros?\b/', $name);
+    }
+
+    protected function isThesisSubCommunity(array $subCommunity): bool
+    {
+        $name = Str::ascii(Str::lower(trim($subCommunity['name'] ?? '')));
+
+        return str_contains($name, 'trabalhos de conclusao')
+            || str_contains($name, 'trabalho de conclusao');
     }
 
     public function updatedSearch(): void
@@ -186,9 +206,19 @@ new #[Title('Repositório Digital')] #[Layout('components.layouts.app')] class e
     {
         $active = $this->activeCommunity;
 
-        return ($active && ($active['has_subcommunities'] ?? false))
-            ? collect($active['sub_communities'] ?? [])
-            : collect();
+        if (! $active || ! ($active['has_subcommunities'] ?? false)) {
+            return collect();
+        }
+
+        $subs = collect($active['sub_communities'] ?? []);
+
+        if ($this->isCenterCommunity($active)) {
+            $subs = $subs
+                ->reject(fn (array $sub) => $this->isThesisSubCommunity($sub))
+                ->values();
+        }
+
+        return $subs;
     }
 
     #[Computed]
@@ -208,7 +238,7 @@ new #[Title('Repositório Digital')] #[Layout('components.layouts.app')] class e
             return collect();
         }
 
-        if (! ($active['has_subcommunities'] ?? false)) {
+        if ($this->subCommunities->isEmpty()) {
             return collect($active['direct_collections'] ?? []);
         }
 
@@ -223,7 +253,7 @@ new #[Title('Repositório Digital')] #[Layout('components.layouts.app')] class e
         $query = array_filter([
             'search' => $this->search,
             'community_id' => $this->selectedCommunity,
-            'sub_community_id' => $this->selectedSubCommunity,
+            'sub_community_id' => $this->activeSubCommunity ? $this->selectedSubCommunity : '',
             'collection_id' => $this->selectedCollection,
             'year' => $this->selectedYear,
             'sort' => $this->sort,
@@ -361,7 +391,7 @@ new #[Title('Repositório Digital')] #[Layout('components.layouts.app')] class e
                                     </button>
                                 @endforeach
                             </div>
-                        @elseif (($activeCommunity['has_subcommunities'] ?? false) && !$activeSubCommunity)
+                        @elseif ($subCommunities->isNotEmpty() && !$activeSubCommunity)
                             <!-- NÍVEL 2: SUB-COMUNIDADES -->
                             <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">
                                 Sub-comunidades de {{ $activeCommunity['name'] }}
