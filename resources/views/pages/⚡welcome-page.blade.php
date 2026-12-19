@@ -60,7 +60,7 @@ new class extends Component {
     #[Computed]
     public function direcao()
     {
-        return Direcao::all();
+        return Direcao::take(3)->get();
     }
 
     #[Computed]
